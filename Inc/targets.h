@@ -241,13 +241,25 @@
 #define USE_SERIAL_TELEMETRY
 #endif
 
-// A32-12S120A2603Z V1.2 control board + MOS-12S120&2603Z power board.
+// A32-12S120A2603Z control board + MOS-12S120&2603Z power board.
 // Same pinout as VIMDRONES_NANO_L431_CAN: 24 MHz active oscillator on OSC_IN
-// (HSE bypass), VBAT divider 100k/10k, INA169 with RL 82k on a 0.25 mOhm shunt
-// (~20.5 mV/A). TODO: verify divider and shunt on the real board.
-#ifdef D3_A32_12S_L431_CAN
+// (HSE bypass), INA169 with RL 82k on a 0.25 mOhm shunt (~20.5 mV/A, gain not
+// yet measured under load), 32 mV INA169 output at 0 A (measured 2026-11-25).
+// VBAT divider R3/R4:
+//   D3_A32_12S_L431_CAN       - 100k/5.6k, ratio 18.9, 62.5 V full scale (agreed
+//                               change for 12S, boards not built yet)
+//   D3_A32_12S_DIV11_L431_CAN - 100k/10k, ratio 11.0, 36.5 V full scale
+//                               (current V1.2 boards, temporary target)
+#if defined(D3_A32_12S_L431_CAN) || defined(D3_A32_12S_DIV11_L431_CAN)
+#ifdef D3_A32_12S_DIV11_L431_CAN
+#define FIRMWARE_NAME "D3_A32_DIV11"
+#define FILE_NAME "D3_A32_12S_DIV11_L431_CAN"
+#define TARGET_VOLTAGE_DIVIDER 110
+#else
 #define FIRMWARE_NAME "D3_A32_12S"
 #define FILE_NAME "D3_A32_12S_L431_CAN"
+#define TARGET_VOLTAGE_DIVIDER 189
+#endif
 #define DRONECAN_SUPPORT 1
 #define DRONECAN_NODE_NAME "com.d3.esc_a32"
 #define USE_HSE
@@ -255,8 +267,8 @@
 #define HSE_VALUE 24000000
 #define DEAD_TIME 45
 #define HARDWARE_GROUP_L4_B
-#define TARGET_VOLTAGE_DIVIDER 110
 #define MILLIVOLT_PER_AMP 20
+#define CURRENT_OFFSET 32
 #define USE_SERIAL_TELEMETRY
 #endif
 
